@@ -1,0 +1,30 @@
+:root {
+  --bg: #f5f7fa;
+  --panel: #ffffff;
+  --surface: #f1f5f9;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #dce3ec;
+  --accent: #0d9488;
+  --accent-ink: #ffffff;
+  --good: #16a34a;
+  --flat: #d97706;
+  --sharp: #dc2626;
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html.dark {
+  --bg: #0d1117;
+  --panel: #151b23;
+  --surface: #0d1117;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --line: #26303d;
+  --accent: #14b8a6;
+  --accent-ink: #042f2e;
+  --good: #22c55e;
+  --flat: #f59e0b;
+  --sharp: #ef4444;
+}

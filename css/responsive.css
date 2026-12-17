@@ -1,0 +1,17 @@
+@media (max-width: 960px) {
+  .studio-grid, .trace-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .top-nav { display: none; }
+  .strings-grid { grid-template-columns: repeat(2, 1fr); }
+  .level-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 12px; }
+  .panel { padding: 16px; }
+  .piano { height: 104px; }
+  .key.black { height: 64px; }
+  .btn { min-height: 40px; }
+}

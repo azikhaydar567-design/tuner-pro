@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TUNER PRO – Professional Chromatic &amp; Instrument Tuner</title>
+  <meta name="description" content="Tune guitar, bass, violin, ukulele, piano, and vocals with real-time Web Audio pitch detection, reference tone generator, and studio metronome." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TUNER PRO – Professional Chromatic &amp; Instrument Tuner" />
+  <meta property="og:description" content="Real-time chromatic tuner, guitar string tuner, reference tone generator, and precision Web Audio metronome." />
+  <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#tuner-stage" class="brand">TUNER PRO</a>
+      <nav class="top-nav" aria-label="Asosiy navigatsiya">
+        <a href="#tuner-stage">Tyuner</a>
+        <a href="#strings-panel">Torlar</a>
+        <a href="#metronome-panel">Metronom</a>
+        <a href="#history-panel">Tarix</a>
+        <a href="#guide-panel">Qoʻllanma</a>
+      </nav>
+      <button id="micBtn" type="button" class="btn btn-primary">Mikrofonni yoqish</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="errorBanner" class="alert hidden" role="alert">
+      <span id="errorText"></span>
+      <button id="closeErrorBtn" type="button" class="btn">Yopish</button>
+    </div>
+
+    <section class="panel" aria-label="Asbob tanlash">
+      <div class="toolbar">
+        <div id="instrumentGroup" class="instrument-group" role="group" aria-label="Musiqa asboblari"></div>
+        <div class="utility-group">
+          <button id="notationBtn" type="button" class="btn">Xalqaro (C D E)</button>
+          <button id="openSettingsBtn" type="button" class="btn">Sozlamalar</button>
+          <button id="themeBtn" type="button" class="btn">Kunduzgi</button>
+          <button id="fullscreenBtn" type="button" class="btn">Toʻliq ekran</button>
+        </div>
+      </div>
+      <div class="inst-meta">
+        <span id="instDesc"></span>
+        <span id="instRange" class="mono"></span>
+      </div>
+    </section>
+
+    <div class="studio-grid">
+      <div class="stack">
+        <section id="tuner-stage" class="panel">
+          <div class="tuner-head">
+            <span id="micStatus">Mikrofon oʻchiq</span>
+            <span id="a4Label" class="mono">A4 = 440 Hz</span>
+          </div>
+          <div class="tuner-stage">
+            <svg viewBox="0 0 360 160" class="gauge-svg" aria-hidden="true">
+              <path d="M 93.7 65.7 A 122 122 0 0 1 266.3 65.7" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/>
+              <path d="M 162.8 31.2 A 122 122 0 0 1 197.2 31.2" fill="none" stroke="var(--good)" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round"/>
+              <line id="arcNeedle" x1="180" y1="145" x2="180" y2="38" stroke="var(--muted)" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="180" cy="145" r="7" fill="var(--ink)"/>
+            </svg>
+            <div class="note-readout">
+              <span id="noteText" class="note-big">—</span>
+              <span id="octaveText" class="note-oct mono"></span>
+            </div>
+            <div id="telemetryText" class="telemetry-line mono">Chastota va sent ogʻishi</div>
+            <div class="meter-bar" aria-hidden="true">
+              <div id="meterZone" class="meter-zone" style="left:42%;width:16%"></div>
+              <div id="needle" class="meter-needle"></div>
+            </div>
+            <div class="meter-scale mono"><span>−50 past</span><span>0 toʻgʻri</span><span>+50 baland</span></div>
+            <p id="verdictText" class="verdict">Mikrofon oʻchiq</p>
+          </div>
+
+          <div class="level-grid">
+            <div>
+              <div class="bar-label"><span>Audio signal darajasi</span><span id="dbfsText" class="mono">—</span></div>
+              <div class="bar-track"><div id="dbfsBar" class="bar-fill"></div></div>
+            </div>
+            <div>
+              <div class="bar-label"><span>Signal aniqligi</span><span id="clarityText" class="mono">—</span></div>
+              <div class="bar-track"><div id="clarityBar" class="bar-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="piano-wrap">
+            <div class="bar-label"><span>Nota klaviaturasi (tovush uchun bosing)</span><span>4-oktava</span></div>
+            <div id="piano" class="piano"></div>
+          </div>
+        </section>
+
+        <section id="strings-panel" class="panel hidden">
+          <div class="toolbar">
+            <div>
+              <h2 id="stringsTitle">Torlar boʻyicha sozlash</h2>
+            </div>
+            <div class="utility-group">
+              <select id="presetSelect" aria-label="Tuning preseti"></select>
+              <button id="resetStringsBtn" type="button" class="btn">Tozalash</button>
+            </div>
+          </div>
+          <div id="stringsGrid" class="strings-grid"></div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel" aria-label="Namuna tovush generatori">
+          <div class="toolbar">
+            <div>
+              <h2>Reference Tone</h2>
+              <span style="font-size:0.75rem;color:var(--muted)">Namuna tovush generatori</span>
+            </div>
+            <div style="text-align:right">
+              <div id="toneHz" class="mono" style="font-weight:700;color:var(--accent)">440.00 Hz</div>
+              <div id="toneLabel" class="mono" style="font-size:0.75rem;color:var(--muted)">A4</div>
+            </div>
+          </div>
+          <div id="toneNotes" class="note-grid"></div>
+          <div class="field-row">
+            <div>
+              <label for="toneOctave">Oktava</label>
+              <select id="toneOctave">
+                <option value="1">1-oktava</option><option value="2">2-oktava</option><option value="3">3-oktava</option>
+                <option value="4" selected>4-oktava</option><option value="5">5-oktava</option><option value="6">6-oktava</option><option value="7">7-oktava</option>
+              </select>
+            </div>
+            <div>
+              <label for="toneWaveform">Tovush shakli</label>
+              <select id="toneWaveform">
+                <option value="sine">Sof sinus</option><option value="triangle">Yumshoq</option><option value="warm">Iliq garmonik</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <label for="toneVolume">Ovoz balandligi</label>
+            <input id="toneVolume" type="range" min="0.05" max="1" step="0.05" value="0.45" />
+          </div>
+          <div class="utility-group" style="margin-top:12px">
+            <button id="tonePlayBtn" type="button" class="btn btn-primary" style="flex:1">Chalistirish</button>
+            <button id="tonePulseBtn" type="button" class="btn">Qayta eshitish</button>
+          </div>
+        </section>
+
+        <section id="metronome-panel" class="panel">
+          <div class="toolbar">
+            <div>
+              <h2>Metronom</h2>
+              <span style="font-size:0.75rem;color:var(--muted)">40–240 BPM · Web Audio taymer</span>
+            </div>
+            <div id="tsGroup" class="utility-group">
+              <button type="button" class="btn" data-ts="2/4">2/4</button>
+              <button type="button" class="btn" data-ts="3/4">3/4</button>
+              <button type="button" class="btn btn-active" data-ts="4/4">4/4</button>
+              <button type="button" class="btn" data-ts="6/8">6/8</button>
+            </div>
+          </div>
+          <div id="beatsRow" class="beats-row"></div>
+          <div class="bpm-controls">
+            <button id="bpmMinus" type="button" class="btn">−1</button>
+            <input id="bpmInput" type="number" min="40" max="240" value="120" aria-label="BPM" />
+            <button id="bpmPlus" type="button" class="btn">+1</button>
+          </div>
+          <input id="bpmSlider" type="range" min="40" max="240" value="120" aria-label="BPM slayderi" />
+          <div style="margin-top:10px">
+            <label for="metroVolume">Metronom balandligi</label>
+            <input id="metroVolume" type="range" min="0.1" max="1" step="0.05" value="0.75" />
+          </div>
+          <div class="utility-group" style="margin-top:12px">
+            <button id="metroPlayBtn" type="button" class="btn btn-primary" style="flex:1">Boshlash</button>
+            <button id="tapTempoBtn" type="button" class="btn">Tap Tempo</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="trace-grid">
+      <div class="panel">
+        <div class="toolbar" style="margin-bottom:10px">
+          <h2>Ovoz chizigʻi va Toʻlqin</h2>
+          <div class="utility-group">
+            <button id="modeTraceBtn" type="button" class="btn btn-active">Ovoz chizigʻi</button>
+            <button id="modeWaveBtn" type="button" class="btn">Toʻlqin (Osc)</button>
+          </div>
+        </div>
+        <canvas id="traceCanvas"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Ovoz sifati</h2>
+        <div class="quality-score"><strong id="qScore">—</strong><span id="qLabel" style="color:var(--muted)">Ovoz chiqaring</span></div>
+        <div class="bar-label"><span>Balandlik</span><span id="qLevelText">—</span></div>
+        <div class="bar-track" style="margin-bottom:10px"><div id="qLevelBar" class="bar-fill"></div></div>
+        <div class="bar-label"><span>Barqarorlik</span><span id="qStabText">—</span></div>
+        <div class="bar-track" style="margin-bottom:10px"><div id="qStabBar" class="bar-fill"></div></div>
+        <div class="bar-label"><span>Tozalik</span><span id="qClarText">—</span></div>
+        <div class="bar-track"><div id="qClarBar" class="bar-fill"></div></div>
+      </div>
+    </section>
+
+    <section id="history-panel" class="panel">
+      <div class="toolbar" style="margin-bottom:12px">
+        <h2>Aniqlangan notalar tarixi</h2>
+        <button id="clearHistoryBtn" type="button" class="btn">Tarixni tozalash</button>
+      </div>
+      <div id="historyBody"></div>
+    </section>
+
+    <section id="guide-panel" class="panel">
+      <h2>Qoʻllanma, FAQ va Maxfiylik</h2>
+      <div class="faq-item">
+        <details open>
+          <summary>Tezkor boshlash va klaviatura yorliqlari</summary>
+          <p>Asbobni tanlang va «Mikrofonni yoqish» (Space) tugmasini bosing. Yashil markaz toʻgʻri sozlanishni bildiradi. Yorliqlar: Space (Mikrofon), M (Metronom), T (Namuna tovush), D (Mavzu), F (Toʻliq ekran), 1–6 (Torlar).</p>
+        </details>
+      </div>
+      <div class="faq-item">
+        <details>
+          <summary>Ovozlarim serverga yuboriladimi?</summary>
+          <p>Yoʻq. Barcha audio tahlil faqat qurilmangizda Web Audio API orqali mahalliy bajariladi. Sozlamalar va nota tarixi faqat localStorage xotirasida saqlanadi.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    TUNER PRO — Professional Musiqiy Tyuner · 100% Brauzer ichidagi Web Audio DSP
+  </footer>
+
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="toolbar">
+        <h2 id="settingsTitle">Mikrofon va Audio sozlamalari</h2>
+        <button id="closeSettingsBtn" type="button" class="btn">Yopish</button>
+      </div>
+      <div>
+        <label for="micDeviceSelect">Mikrofon qurilmasi (<span id="permStatus">Tekshirilmoqda</span>)</label>
+        <select id="micDeviceSelect"><option value="">Tizim standart mikrofoni</option></select>
+      </div>
+      <div>
+        <label for="sensSlider">Tyuner sezgirligi: <span id="sensVal" class="mono">78%</span></label>
+        <input id="sensSlider" type="range" min="0.3" max="1" step="0.02" value="0.78" />
+      </div>
+      <div>
+        <label for="noiseSlider">Shovqin chegarasi: <span id="noiseVal" class="mono">-46 dBFS</span></label>
+        <input id="noiseSlider" type="range" min="-65" max="-20" step="1" value="-46" />
+      </div>
+      <div>
+        <label for="a4Slider">A4 Kalibrlash: <span id="a4Val" class="mono">440 Hz</span></label>
+        <input id="a4Slider" type="range" min="432" max="448" step="1" value="440" />
+      </div>
+      <div>
+        <label for="tolSlider">Ruxsat oraligʻi: <span id="tolVal" class="mono">±8 sent</span></label>
+        <input id="tolSlider" type="range" min="3" max="15" step="1" value="8" />
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/pitch-detection.js"></script>
+  <script defer src="js/instruments.js"></script>
+  <script defer src="js/guitar-tuner.js"></script>
+  <script defer src="js/tone-generator.js"></script>
+  <script defer src="js/metronome.js"></script>
+  <script defer src="js/audio-manager.js"></script>
+  <script defer src="js/history.js"></script>
+  <script defer src="js/settings.js"></script>
+  <script defer src="js/tuner.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
